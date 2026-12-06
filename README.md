@@ -1,40 +1,81 @@
-# 🚆 台鐵即時車班查詢與報表匯出工具（Colorful 版）
+# 🚆 台鐵即時車班查詢與報表匯出工具
 
-一款以 **純函式架構（無 `class` 設計）** 打造的 Python Tkinter 桌面應用程式，可即時查詢台灣鐵路（TRA）班次、依特定車種即時過濾、勾選欲搭乘的車班，並一鍵匯出自動適配欄寬的 `CSV報表_時間戳記.xlsx`（同時保留防亂碼 `utf-8-sig` CSV 備份），匯出後亦可自動開啟 `output/` 資料夾[cite: 4, 8, 11]。
+一款以 **純函式架構（無 `class` 設計）** 打造的 Python Tkinter 桌面應用程式，可即時查詢台鐵班次、依車種即時過濾、勾選欲搭乘的車班，並一鍵匯出自動適配欄寬的 Excel（`.xlsx`）與防亂碼 CSV（`utf-8-sig`）報表。
 
 ## 🖥️ 介面預覽
 
 ![台鐵即時車班查詢系統介面預覽](screenshot/train_pic_01.png)
 
-
 ## ✨ 主要功能特色
 
-* **站點載入與查詢條件設定**：啟動時連線台鐵頁面取得常用站點字典（站名對應站點代碼），支援「⇄ 互換」起訖站、自訂乘車日期與查詢時段；若連線逾時則提供常用站點備援清單[cite: 4, 8, 11]。
-* **表格與卡片雙模解析**：在 `get_train_data()` 中偵測回應版型，支援傳統表格版（`table.itinerary-controls` / `tr.trip-column`）與卡片版（`div.bk_3_list.columns`）自動切換解析[cite: 4, 11]。
-* **即時車種篩選**：支援依車種條件即時過濾查詢結果，切換篩選條件無需重新發送網路請求。
-* **車班勾選與 Colorful 高對比介面**：交錯斑馬紋列表搭配彩色欄位字色與滑鼠懸停變色按鈕，支援逐筆勾選、全選與取消全選。
-* **一鍵匯出報表與自動開啟 `output` 資料夾**：
-  * 固定輸出至程式所在目錄下的 `output/` 資料夾（`Path(__file__).resolve().parent / "output"`）。
-  * 匯出 `CSV報表_YYYYMMDD_HHMMSS.xlsx`（依中英文字元估算並自動調整欄寬）與 `CSV報表_YYYYMMDD_HHMMSS.csv`（`utf-8-sig` 編碼）[cite: 4, 8]。
-  * 支援匯出完成後自動開啟 `output/` 資料夾[cite: 8]。
+* **站點自動載入與備援清單**：啟動時連線台鐵頁面（`#cityHot`）取得常用站點與代碼；若連線失敗或逾時，自動切換為內建 12 站常用站點備援清單（臺北、板橋、桃園、中壢、新竹、臺中、嘉義、臺南、新左營、高雄、花蓮、臺東）。
+* **彈性查詢條件設定**：支援「⇄ 互換」起訖站、自訂乘車日期（格式：`YYYY/MM/DD`，預設為當日）與查詢時段（`00:00` ～ `23:59`，預設 `08:00` 至 `23:59`）。
+* **表格與卡片雙模解析**：`get_train_data()` 會自動偵測回應 HTML 結構，支援傳統表格版（`table.itinerary-controls` / `tr.trip-column`）與卡片版（`div.bk_3_list.columns`）解析。
+* **即時車種篩選**：支援依以下車種條件即時過濾已查詢的結果，切換條件時無需重新發送網路請求：
+  * 全部車種
+  * 自強號（含3000/普悠瑪/太魯閣）
+  * 自強 / 普悠瑪 / 太魯閣 / 莒光
+  * 區間車（含區間快）
+  * 區間快 / 區間
+* **高對比勾選清單**：交錯斑馬紋列表搭配彩色欄位顯示，支援點擊文字或核取方塊勾選，並提供「全選車班」與「取消全選」按鈕。
+* **一鍵匯出報表與自動開資料夾**：
+  * 固定輸出至程式所在目錄下的 `output/` 資料夾（自動建立目錄）。
+  * 同時產生 `CSV報表_YYYYMMDD_HHMMSS.xlsx` 與 `CSV報表_YYYYMMDD_HHMMSS.csv`（`utf-8-sig` 編碼，Excel 直接開啟不亂碼）。
+  * Excel 工作表依中英文字元寬度自動適配欄寬（中文計 2、英數符號計 1，最小寬度 10、最大寬度 50）。
+  * 預設勾選「匯出後自動開啟 output 資料夾」，跨平台支援 Windows / macOS / Linux。
 
 ## 📁 專案目錄結構
 
 ```text
-train_gui_app/
-├── 螢幕截圖/
+app/
+├── screenshot/
 │   └── train_pic_01.png   # 介面截圖
-├── .gitignore             # Git 忽略設定
-├── readme_md.md           # 專案說明文件
-├── train_gui_app_v1.py    # Tkinter 圖形化主程式
-├── tools.py               # 網頁請求與 BeautifulSoup 解析工具（get_soup）
-└── output/                # 匯出報表存放目錄（執行匯出時自動建立）
+├── output/                # 匯出報表存放目錄（執行匯出時自動建立）
+├── .gitignore             # Git 忽略設定（忽略 output/）
+├── README.md              # 專案說明文件
+└── train_gui_app_v1.py    # Tkinter 圖形化主程式
 ```
 
-## 🛠️ 環境與套件安裝
+> **注意**：`train_gui_app_v1.py` 第 11 行有 `from tools import get_soup`，請確保執行環境或同層目錄中具備提供 `get_soup(url)`（回傳 `BeautifulSoup` 物件）的 `tools.py` 模組，否則啟動時會發生 `ModuleNotFoundError`。
 
-* **Python**：建議 Python 3.8 以上版本[cite: 8]
-* **必要套件**：`requests`、`beautifulsoup4`、`lxml`、`pandas`、`openpyxl`、`urllib3`[cite: 4, 5, 8]
+## 🛠️ 環境需求與套件安裝
+
+* **Python**：建議 Python 3.8 以上版本（需包含內建 `tkinter` 模組）
+* **相依套件**：`requests`、`beautifulsoup4`、`lxml`、`pandas`、`openpyxl`
 
 ```bash
-pip install requests beautifulsoup4 lxml pandas openpyxl urllib3
+pip install requests beautifulsoup4 lxml pandas openpyxl
+```
+
+## 🚀 執行與使用方式
+
+1. 安裝上述相依套件並確認 `tools.py` 可正常匯入。
+2. 於專案目錄執行主程式：
+
+```bash
+python train_gui_app_v1.py
+```
+
+3. 操作流程：
+   1. 選擇 **出發站** 與 **到達站**（可點擊「⇄ 互換」快速對調），確認 **乘車日期** 與 **查詢時段**。
+   2. 點擊 **「🔍 查詢即時車班」** 取得時刻表。
+   3. 可隨時透過 **「篩選車種」** 下拉選單即時過濾車班。
+   4. 勾選欲保留的車班（預設全部勾選），點擊 **「📊 匯出 CSV報表_時間戳記.xlsx」** 即可輸出至 `output/`。
+
+## 📊 匯出報表格式
+
+* **檔案命名**：`CSV報表_YYYYMMDD_HHMMSS.xlsx` 與 `CSV報表_YYYYMMDD_HHMMSS.csv`
+* **Excel 工作表名稱**：`{出發站}到{到達站}`（最多取前 31 個字元）
+* **匯出欄位**：
+
+| 欄位名稱 | 說明 |
+| :--- | :--- |
+| `乘車日期` | 使用者輸入的乘車日期（如 `2026/12/06`） |
+| `出發站` | 出發站名稱 |
+| `到達站` | 到達站名稱 |
+| `車種/車次` | 完整車種、車次與行駛區間資訊 |
+| `出發時間` | 列車出發時間 |
+| `抵達時間` | 列車抵達時間 |
+| `行駛時間` | 預估行車時間（卡片版格式可能為空） |
+| `票價` | 單程票價 |
+| `備註` | 訂票或其他備註資訊（卡片版格式可能為空） |
